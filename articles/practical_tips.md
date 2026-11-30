@@ -56,7 +56,7 @@ system.time(
 ```
 
     ##    user  system elapsed 
-    ##   0.012   0.008   0.020
+    ##   0.014   0.006   0.020
 
 Next, instead of selecting 10,000 consecutive columns we’ll ask for
 every other column. This should still return the same amount of data and
@@ -75,7 +75,7 @@ system.time(
 ```
 
     ##    user  system elapsed 
-    ##   0.047   0.002   0.050
+    ##   0.045   0.004   0.049
 
 We can see this is marginally slower, because there’s a small overhead
 in selecting this disjoint set of columns, but it’s only marginal and
@@ -107,7 +107,7 @@ system.time(
 ```
 
     ##    user  system elapsed 
-    ##   0.042   0.002   0.044
+    ##   0.042   0.001   0.044
 
 ``` r
 
@@ -161,7 +161,7 @@ system.time(res4 <- vapply(
 ```
 
     ##    user  system elapsed 
-    ##   7.740   0.032   7.773
+    ##   7.774   0.026   7.801
 
 This is clearly a terrible idea, it takes ages! For reference, using the
 `index` argument with this set of columns takes 0.05 seconds. This poor
@@ -212,7 +212,7 @@ system.time(res5 <- vapply(
 ```
 
     ##    user  system elapsed 
-    ##   1.715   0.018   1.733
+    ##   1.711   0.016   1.727
 
 This is still quite slow, and the remaining time is being spent on the
 overheads associated with multiple calls to
@@ -238,7 +238,7 @@ system.time(f2())
 ```
 
     ##    user  system elapsed 
-    ##   0.407   0.001   0.408
+    ##   0.407   0.005   0.412
 
 We can see this has a significant effect, although it’s still an order
 of magnitude slower than when we were dealing with regularly spaced
@@ -463,21 +463,21 @@ Below we can see some timings comparing calling `simple_writer()` with
     ## # A tibble: 4 × 3
     ##   expression               min median
     ##   <bch:expr>             <dbl>  <dbl>
-    ## 1 simple writer          22.8   22.8 
-    ## 2 split/gather - 1 core  22.9   22.9 
-    ## 3 split/gather - 2 cores 11.8   11.8 
-    ## 4 split/gather - 4 cores  8.88   8.88
+    ## 1 simple writer          22.9   22.9 
+    ## 2 split/gather - 1 core  23.0   23.0 
+    ## 3 split/gather - 2 cores 11.9   11.9 
+    ## 4 split/gather - 4 cores  9.04   9.07
 
 We can see from our benchmark results that there is some performance
 improvement to be achieved by using the parallel approach. Based on the
 median times of out three iterations using two cores sees an speedup of
-1.93 and 2.6 with 4 cores. This isn’t quite linear, presumably because
+1.92 and 2.5 with 4 cores. This isn’t quite linear, presumably because
 there are overheads involved both in using a two-step process and
 initialising the parallel workers, but it is a noticeable improvement.
 
 ## Session info
 
-    ## R Under development (unstable) (2026-11-27 r91004)
+    ## R Under development (unstable) (2026-11-28 r91005)
     ## Platform: x86_64-pc-linux-gnu
     ## Running under: Ubuntu 26.04.1 LTS
     ## 
