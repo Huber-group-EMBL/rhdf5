@@ -172,8 +172,35 @@ test_that("Changing chunk size works", {
   expect_true(file.size(h5f2) < file.size(h5f1))
 })
 
-## only run this test on 64bit OS with space to allocate more than 4GB RAM
+test_that("Array writes accept chunk dimensions for a new dataset", {
+  path <- withr::local_tempfile(fileext = ".h5")
+  x <- matrix(1:24, nrow = 4)
+  h5write(x, path, "custom", chunk = c(2L, 3L))
+  h5write(x, path, "default")
+  h5write(x, path, "native", chunk = c(2L, 3L), native = TRUE)
+  expect_warning(
+    h5write(x, path, "custom", chunk = c(1L, 1L)),
+    "Dataset already exists.*chunk"
+  )
+  expect_identical(h5read(path, "custom"), x)
+  expect_identical(h5read(path, "native", native = TRUE), x)
+
+  fid <- H5Fopen(path, flags = "H5F_ACC_RDONLY")
+  withr::defer(H5Fclose(fid))
+  chunk_dims <- function(name) {
+    did <- H5Dopen(fid, name)
+    on.exit(H5Dclose(did))
+    pid <- H5Dget_create_plist(did)
+    on.exit(H5Pclose(pid), add = TRUE, after = FALSE)
+    H5Pget_chunk(pid)
+  }
+  expect_identical(chunk_dims("custom"), c(3L, 2L))
+  expect_identical(chunk_dims("default"), rev(dim(x)))
+  expect_identical(chunk_dims("native"), c(2L, 3L))
+})
+
 test_that("Very large data.frames are limited to chunk size < 4GB", {
+  ## only run this test on 64bit OS with space to allocate more than 4GB RAM
   skip_if(.Platform$r_arch == "i386")
 
   counts_1 <- tryCatch(rep(0, 500000000), error = function(e) NULL)

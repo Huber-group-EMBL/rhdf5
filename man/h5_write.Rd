@@ -46,6 +46,7 @@ h5writeDataset(obj, h5loc, name, ...)
   variableLengthString = TRUE,
   encoding = NULL,
   level = 6,
+  chunk,
   ...
 )
 }
@@ -84,11 +85,12 @@ create an object of this kind.}
 compression) and 9 (highest and slowest compression). Only used, if the
 dataset does not yet exist. See \code{\link[=h5createDataset]{h5createDataset()}} to create an dataset.}
 
-\item{chunk}{Specifies the number of items to be include in an HDF5 chunk. If
-left unspecified the defaults is the smaller of: the total number of
-cols or the number of cols that fit within 4GB of memory. If
-\code{DataFrameAsCompound=FALSE} each row of the \code{data.frame} can be consider an
-"col".}
+\item{chunk}{For arrays and vectors, the chunk dimensions in the same order
+as the dimensions of \code{obj}. The default is the full dimensions of \code{obj}.
+See \code{\link[=h5createDataset]{h5createDataset()}}. For data frames, the default is the smaller of
+the total number of cols or the number of cols that fit within 4GB of
+memory. If \code{DataFrameAsCompound=FALSE}, each row of the \code{data.frame} can
+be considered a "col". Only used when creating a dataset.}
 
 \item{DataFrameAsCompound}{If true, a \code{data.frame} will be saved as a
 compound data type. Otherwise it is saved like a list. The advantage of
