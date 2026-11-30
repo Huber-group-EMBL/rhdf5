@@ -132,11 +132,12 @@ h5writeDatasetHelper <- function(
 #'   argument is ignored, if index is not NULL.
 #' @param count The number of blocks to be written. This argument is ignored, if
 #'   index is not NULL.
-#' @param chunk Specifies the number of items to be include in an HDF5 chunk. If
-#'   left unspecified the defaults is the smaller of: the total number of
-#'   cols or the number of cols that fit within 4GB of memory. If
-#'   `DataFrameAsCompound=FALSE` each row of the `data.frame` can be consider an
-#'   "col".
+#' @param chunk For arrays and vectors, the chunk dimensions in the same order
+#'   as the dimensions of `obj`. The default is the full dimensions of `obj`.
+#'   See [h5createDataset()]. For data frames, the default is the smaller of
+#'   the total number of cols or the number of cols that fit within 4GB of
+#'   memory. If `DataFrameAsCompound=FALSE`, each row of the `data.frame` can
+#'   be considered a "col". Only used when creating a dataset.
 #' @param level The compression level. An integer value between 0 (no
 #'   compression) and 9 (highest and slowest compression). Only used, if the
 #'   dataset does not yet exist. See [h5createDataset()] to create an dataset.
@@ -371,6 +372,7 @@ h5writeDataset.array <- function(
   variableLengthString = TRUE,
   encoding = NULL,
   level = 6,
+  chunk,
   ...
 ) {
   chkDots(...)
@@ -380,10 +382,11 @@ h5writeDataset.array <- function(
       !missing(size) ||
         !missing(variableLengthString) ||
         !missing(encoding) ||
-        !missing(level)
+        !missing(level) ||
+        !missing(chunk)
     ) {
       warning(
-        "Dataset already exists. Arguments `size`, `variableLengthString`, `encoding`, and `level` are ignored."
+        "Dataset already exists. Arguments `size`, `variableLengthString`, `encoding`, `level`, and `chunk` are ignored."
       )
     }
     h5dataset <- H5Dopen(h5loc, name)
@@ -421,8 +424,12 @@ h5writeDataset.array <- function(
       }
     }
     dim <- dim(obj) %||% length(obj)
+    if (missing(chunk)) {
+      chunk <- dim
+    }
     if (h5loc@native) {
       dim <- rev(dim)
+      chunk <- rev(chunk)
     }
     h5createDataset(
       h5loc,
@@ -431,7 +438,7 @@ h5writeDataset.array <- function(
       storage.mode = storage.mode(obj),
       size = size,
       encoding = match.arg(encoding, choices = c("ASCII", "UTF-8", "UTF8")),
-      chunk = dim,
+      chunk = chunk,
       level = level
     )
     h5dataset <- H5Dopen(h5loc, name)
