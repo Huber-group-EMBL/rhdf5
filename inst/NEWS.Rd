@@ -11,6 +11,14 @@
       the value of the \code{level} argument.
     }
   }
+  \subsection{Bug fixes}{
+    \itemize{
+      \item `native = TRUE` now works correctly on arrays with large integers
+      which are converted to doubles or \code{integer64} values. It used to 
+      have no effect during conversion to doubles, and to error during
+      conversion to \code{integer64}. Thanks to a patch from Chen-Yang Su.
+    }
+  }
 }
 
 \section{Changes in version 2.58.0}{
