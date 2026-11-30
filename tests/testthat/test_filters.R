@@ -13,6 +13,28 @@ test_that("Tests for filters work", {
   H5Pclose(dcpl)
 })
 
+test_that("Filters can be listed from a dataset or its creation property list", {
+  path <- withr::local_tempfile(fileext = ".h5")
+  h5createFile(path)
+  h5createDataset(path, "data", dims = c(4L, 4L), chunk = c(2L, 2L))
+
+  dcpl <- H5Pcreate(type = "H5P_DATASET_CREATE")
+  withr::defer(H5Pclose(dcpl))
+  expect_identical(h5getFilters(dcpl), list())
+
+  fid <- H5Fopen(path, flags = "H5F_ACC_RDONLY")
+  withr::defer(H5Fclose(fid))
+  did <- H5Dopen(fid, "data")
+  withr::defer(H5Dclose(did))
+  pid <- H5Dget_create_plist(did)
+  withr::defer(H5Pclose(pid))
+  filters <- h5getFilters(did)
+  expect_identical(filters, h5getFilters(pid))
+  expect_identical(filters, list(H5Pget_filter(pid, 1L), H5Pget_filter(pid, 2L)))
+  expect_identical(vapply(filters, `[[`, character(1), 2L), c("shuffle", "deflate"))
+  expect_identical(.h5checkFilters(did), "")
+})
+
 test_that("Missing filters are identified", {
   dcpl <- H5Pcreate(type = "H5P_DATASET_CREATE")
 
