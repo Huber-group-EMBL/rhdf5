@@ -27,7 +27,7 @@ URL: https://huber-group-embl.github.io/rhdf5/,
 BugReports: https://github.com/Huber-group-EMBL/rhdf5/issues
 Depends: 
     methods,
-    R (>= 4.0.0)
+    R (>= 4.1.0)
 Imports: 
     rhdf5filters (>= 1.25.4),
     Rhdf5lib (>= 1.33.3)
@@ -37,7 +37,6 @@ Suggests:
     BiocStyle,
     bit64,
     curl,
-    dplyr,
     ggplot2,
     knitr,
     rmarkdown,

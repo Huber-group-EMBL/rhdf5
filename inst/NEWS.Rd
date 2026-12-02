@@ -19,6 +19,9 @@
       conversion to \code{integer64}. Thanks to a patch from Chen-Yang Su.
     }
   }
+  \subsection{Internal changes}{
+    \item dplyr is no longer listed as a Suggests dependency.
+  }
 }
 
 \section{Changes in version 2.58.0}{
