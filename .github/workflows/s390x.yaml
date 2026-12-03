@@ -1,5 +1,11 @@
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - devel
+  pull_request:
+    branches:
+      - devel
 
 name: s390x (big-endian)
 
