@@ -1,39 +1,3 @@
-.h5postProcessDataset <- function(obj, h5dataset) {
-  ## warn about NA conversion for integers if 'rhdf5.NA-OK' is missing
-  if (storage.mode(obj) == "integer" || is(obj, "integer64")) {
-    if (!H5Aexists(h5obj = h5dataset, name = "rhdf5-NA.OK") && anyNA(obj)) {
-      if (storage.mode(obj) == "integer") {
-        na_val <- "-2^31"
-      } else if (is(obj, "integer64")) {
-        na_val <- "-2^63"
-      } else {
-        ## we should never end up here
-        na_val <- "DEFAULT"
-      }
-      message(
-        "The value ",
-        na_val,
-        " was detected in the dataset.\n",
-        "This has been converted to NA within R."
-      )
-    }
-  } else if (storage.mode(obj) == "character") {
-    # This is the old way of storing NA values in character datasets (as "NA"
-    # with a special attribute). It is now deprecated and no new datasets
-    # should be written this way. However, we still need to support reading.
-    if (H5Aexists(h5dataset, name = "as.na")) {
-      obj[obj == "NA"] <- NA_character_
-    }
-    ## determine if this is ASCII or UTF-8 encoding
-    h5type <- H5Dget_type(h5dataset)
-    if (H5Tget_cset(h5type) == 1L) {
-      Encoding(obj) <- "UTF-8"
-    }
-  }
-
-  return(obj)
-}
-
 h5readDataset <- function(
   h5dataset,
   index = NULL,
@@ -348,7 +312,7 @@ h5read <- function(
       drop = drop,
       ...
     )
-    obj <- .h5postProcessDataset(obj = obj, h5dataset = h5dataset)
+    obj <- .postProcessDataset(h5dataset, obj)
     cl <- attr(obj, "class")
     if (!is.null(cl) && callGeneric) {
       if (exists(paste("h5read", cl, sep = "."), mode = "function")) {

@@ -209,21 +209,56 @@ H5Dget_storage_size <- function(h5dataset) {
   return(size)
 }
 
-.postProcessDataSet <- function(h5dataset, res) {
-  ## handle NA values in logical dataset
-  if (H5Aexists(h5obj = h5dataset, name = "storage.mode")) {
-    att <- H5Aopen(h5obj = h5dataset, name = "storage.mode")
-    on.exit(H5Aclose(att))
-    if (H5Aread(h5attribute = att) == "logical") {
-      na_idx <- which(res == -128)
-      if (any(na_idx)) {
-        res[na_idx] <- NA_integer_
+.postProcessDataset <- function(h5dataset, obj, logical_only = FALSE) {
+  if (logical_only) {
+    ## handle NA values in logical dataset
+    if (H5Aexists(h5obj = h5dataset, name = "storage.mode")) {
+      att <- H5Aopen(h5obj = h5dataset, name = "storage.mode")
+      on.exit(H5Aclose(att))
+      if (H5Aread(h5attribute = att) == "logical") {
+        na_idx <- which(obj == -128)
+        if (any(na_idx)) {
+          obj[na_idx] <- NA_integer_
+        }
+        storage.mode(obj) <- "logical"
       }
-      storage.mode(res) <- "logical"
+    }
+    return(obj)
+  }
+
+  ## warn about NA conversion for integers if 'rhdf5.NA-OK' is missing
+  if (storage.mode(obj) == "integer" || is(obj, "integer64")) {
+    if (!H5Aexists(h5obj = h5dataset, name = "rhdf5-NA.OK") && anyNA(obj)) {
+      if (storage.mode(obj) == "integer") {
+        na_val <- "-2^31"
+      } else if (is(obj, "integer64")) {
+        na_val <- "-2^63"
+      } else {
+        ## we should never end up here
+        na_val <- "DEFAULT"
+      }
+      message(
+        "The value ",
+        na_val,
+        " was detected in the dataset.\n",
+        "This has been converted to NA within R."
+      )
+    }
+  } else if (storage.mode(obj) == "character") {
+    # This is the old way of storing NA values in character datasets (as "NA"
+    # with a special attribute). It is now deprecated and no new datasets
+    # should be written this way. However, we still need to support reading.
+    if (H5Aexists(h5dataset, name = "as.na")) {
+      obj[obj == "NA"] <- NA_character_
+    }
+    ## determine if this is ASCII or UTF-8 encoding
+    h5type <- H5Dget_type(h5dataset)
+    if (H5Tget_cset(h5type) == 1L) {
+      Encoding(obj) <- "UTF-8"
     }
   }
 
-  res
+  return(obj)
 }
 
 #' Read from an HDF5 dataset
@@ -324,8 +359,7 @@ H5Dread <- function(
     PACKAGE = "rhdf5"
   )
 
-  res <- .postProcessDataSet(h5dataset, res)
-  res
+  .postProcessDataset(h5dataset, res, logical_only = TRUE)
 }
 
 #' Write data to dataset
