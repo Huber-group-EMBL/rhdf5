@@ -15,7 +15,7 @@ h5read(
   block = NULL,
   count = NULL,
   compoundAsDataFrame = TRUE,
-  callGeneric = TRUE,
+  callGeneric = NULL,
   read.attributes = FALSE,
   drop = FALSE,
   ...,
