@@ -19,6 +19,8 @@
       conversion to \code{integer64}. Thanks to a patch from Chen-Yang Su.
       \item rhdf5 is now fully compatible (and tested!) on big-endian
       architectures. Thanks to Andreas Tille for the bug report.
+      \item The \code{callGeneric} argument deprecation warning is now shown if 
+      \code{callGeneric} is explicitly provided when reading back dataframes.
     }
   }
   \subsection{Internal changes}{
