@@ -191,11 +191,17 @@ SEXP _H5Tenum_insert(SEXP _type, SEXP _name, SEXP _value) {
 
   /* H5Tenum_insert() copies the base datatype's bytes verbatim, so convert the R integer
      into a buffer holding the value in the enum's base datatype. H5Tconvert() works in
-     place, so the buffer must hold both the 32-bit R integer and the base type. */
+     place, so the buffer must hold the larger of the 32-bit R integer and the base size
+     (8 bytes is the largest size R integer values can meaningfully fill). */
   unsigned char buf[8] = {0};
   memcpy(buf, &v, sizeof(int));
 
   hid_t base_id = H5Tget_super(type);
+  if (H5Tget_size(base_id) > sizeof buf) {
+    H5Tclose(base_id);
+    error("enum base datatype is larger than 8 bytes");
+  }
+
   herr_t h = H5Tconvert(H5T_NATIVE_INT, base_id, 1, buf, NULL, H5P_DEFAULT);
   H5Tclose(base_id);
   if (h < 0) {
