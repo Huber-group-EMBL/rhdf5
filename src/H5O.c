@@ -9,14 +9,12 @@ herr_t opAcount(hid_t g_id, const char *name, const H5A_info_t *info,
 }
 
 hsize_t H5Oget_num_attrs(hid_t obj_id) {
-  hsize_t n = 0;
-  hsize_t idx = 0;
-  herr_t herr = H5Aiterate(obj_id, H5_INDEX_CRT_ORDER, H5_ITER_NATIVE, &idx,
-                           &opAcount, &n);
+  H5O_info2_t info = {0};
+  herr_t herr = H5Oget_info(obj_id, &info, H5O_INFO_NUM_ATTRS);
   if (herr < 0) {
     error("Unable to determine the number of attributes\n");
   }
-  return (n);
+  return (info.num_attrs);
 }
 
 SEXP _H5Oget_num_attrs(SEXP _obj_id) {
