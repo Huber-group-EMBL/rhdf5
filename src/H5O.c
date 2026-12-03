@@ -1,13 +1,5 @@
 #include "H5O.h"
 
-herr_t opAcount(hid_t g_id, const char *name, const H5A_info_t *info,
-                void *op_data) {
-  int *n = op_data;
-  (*n)++;
-  herr_t herr = 0;
-  return (herr);
-}
-
 hsize_t H5Oget_num_attrs(hid_t obj_id) {
   H5O_info2_t info = {0};
   herr_t herr = H5Oget_info(obj_id, &info, H5O_INFO_NUM_ATTRS);
