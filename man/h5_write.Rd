@@ -120,10 +120,11 @@ argument is ignored, if index is not NULL.}
 index is not NULL.}
 
 \item{size}{The width in bytes of a new fixed-width string dataset, when
-\code{obj} is a character vector. Set \code{variableLengthString = FALSE} to use
-this argument. If \code{size = NULL}, the width is inferred from the longest
-string in \code{obj}. In \code{\link[=h5createDataset]{h5createDataset()}}, a non-\code{NULL} \code{size} selects a
-fixed-width string type directly.}
+\code{storage.mode(obj) == "character"}. Set \code{variableLengthString = FALSE}
+to use this argument. With that setting and \code{size = NULL}, the width is
+inferred from the longest string in \code{obj}. The minimum inferred width is
+one byte, or two bytes if \code{obj} contains \code{NA}. In \code{\link[=h5createDataset]{h5createDataset()}}, a
+non-\code{NULL} \code{size} selects a fixed-width string type directly.}
 
 \item{variableLengthString}{Whether character vectors should be written as
 variable-length strings. If \code{TRUE} (the default), \code{size} is ignored.}

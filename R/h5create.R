@@ -391,9 +391,10 @@ h5createGroup <- function(file, group) {
 #'   listed in `h5const("H5T")`, or as the output of [H5Tcopy()]. If `H5type`
 #'   is specified the argument `storage.mode` is ignored. It is recommended
 #'   to use `storage.mode`.
-#' @param size For `storage.mode='character'` the maximum string length to use.
-#'   The default value of `NULL` will result in using variable length strings.
-#'   See the details for more information on this option.
+#' @param size For `storage.mode = "character"`, the width in bytes of a
+#'   fixed-width string. The default, `NULL`, selects variable-length strings.
+#'   In [h5writeDataset()], setting `size` also requires
+#'   `variableLengthString = FALSE` to select a fixed-width type.
 #' @param encoding The encoding of the string data type. Valid options are
 #'   "ASCII" or "UTF-8".
 #' @param chunk The chunk size used to store the dataset. It is an integer

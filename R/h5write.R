@@ -152,10 +152,11 @@ h5writeDatasetHelper <- function(
 #'   the data has to be rearranged on disk and thus can slow down I/O. If fast
 #'   reading is required, `DataFrameAsCompound=FALSE` is recommended.
 #' @param size The width in bytes of a new fixed-width string dataset, when
-#'   `obj` is a character vector. Set `variableLengthString = FALSE` to use
-#'   this argument. If `size = NULL`, the width is inferred from the longest
-#'   string in `obj`. In [h5createDataset()], a non-`NULL` `size` selects a
-#'   fixed-width string type directly.
+#'   `storage.mode(obj) == "character"`. Set `variableLengthString = FALSE`
+#'   to use this argument. With that setting and `size = NULL`, the width is
+#'   inferred from the longest string in `obj`. The minimum inferred width is
+#'   one byte, or two bytes if `obj` contains `NA`. In [h5createDataset()], a
+#'   non-`NULL` `size` selects a fixed-width string type directly.
 #' @param variableLengthString Whether character vectors should be written as
 #'   variable-length strings. If `TRUE` (the default), `size` is ignored.
 #' @param encoding The encoding of the string data type.  Valid options are
