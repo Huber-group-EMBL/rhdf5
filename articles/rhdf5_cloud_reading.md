@@ -144,7 +144,7 @@ and
 sessionInfo()
 ```
 
-    ## R Under development (unstable) (2026-11-28 r91005)
+    ## R Under development (unstable) (2026-11-30 r91009)
     ## Platform: x86_64-pc-linux-gnu
     ## Running under: Ubuntu 26.04.1 LTS
     ## 
@@ -169,12 +169,12 @@ sessionInfo()
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] cli_3.6.6           knitr_1.52          rlang_1.3.0        
-    ##  [4] xfun_0.62           otel_0.3.0          textshaping_1.1.0  
+    ##  [4] xfun_0.63           otel_0.3.0          textshaping_1.1.0  
     ##  [7] jsonlite_2.0.0      htmltools_0.5.9     ragg_1.5.2         
     ## [10] sass_0.5.0          rmarkdown_2.32      evaluate_1.0.5     
     ## [13] jquerylib_0.1.4     fastmap_1.2.0       Rhdf5lib_2.3.0     
     ## [16] yaml_2.3.12         lifecycle_1.0.5     bookdown_0.48      
     ## [19] BiocManager_1.30.27 compiler_4.7.0      fs_2.1.0           
-    ## [22] rhdf5filters_1.27.0 systemfonts_1.3.4   digest_0.6.39      
+    ## [22] rhdf5filters_1.27.0 systemfonts_1.3.5   digest_0.6.39      
     ## [25] R6_2.6.1            bslib_0.12.0        tools_4.7.0        
     ## [28] pkgdown_2.2.1       cachem_1.1.0        desc_1.4.3

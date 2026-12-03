@@ -49,14 +49,15 @@ Now we’ll use the `index` argument to selectively extract the first
 
 system.time(
   res1 <- h5read(
-    file = ex_file, name = "counts",
+    file = ex_file,
+    name = "counts",
     index = list(NULL, 1:10000)
   )
 )
 ```
 
     ##    user  system elapsed 
-    ##   0.028   0.009   0.037
+    ##   0.023   0.014   0.038
 
 Next, instead of selecting 10,000 consecutive columns we’ll ask for
 every other column. This should still return the same amount of data and
@@ -68,14 +69,15 @@ disk.
 index <- list(NULL, seq(from = 1, to = 20000, by = 2))
 system.time(
   res2 <- h5read(
-    file = ex_file, name = "counts",
+    file = ex_file,
+    name = "counts",
     index = index
   )
 )
 ```
 
     ##    user  system elapsed 
-    ##   0.071   0.006   0.078
+    ##   0.070   0.003   0.073
 
 We can see this is marginally slower, because there’s a small overhead
 in selecting this disjoint set of columns, but it’s only marginal and
@@ -100,14 +102,18 @@ block <- c(100, 1)
 count <- c(1, 10000)
 system.time(
   res3 <- h5read(
-    file = ex_file, name = "counts", start = start,
-    stride = stride, block = block, count = count
+    file = ex_file,
+    name = "counts",
+    start = start,
+    stride = stride,
+    block = block,
+    count = count
   )
 )
 ```
 
     ##    user  system elapsed 
-    ##   0.070   0.001   0.071
+    ##   0.067   0.002   0.069
 
 ``` r
 
@@ -141,11 +147,12 @@ turn.
 
 ``` r
 
-columns <- sample(x = seq_len(20000), size = 1000, replace = FALSE) %>%
+columns <- sample(x = seq_len(20000), size = 1000, replace = FALSE) |>
   sort()
 f1 <- function(cols, name) {
   h5read(
-    file = ex_file, name = name,
+    file = ex_file,
+    name = name,
     index = list(NULL, cols)
   )
 }
@@ -153,18 +160,21 @@ f1 <- function(cols, name) {
 
 ``` r
 
-system.time(res4 <- vapply(
-  X = columns, FUN = f1,
-  FUN.VALUE = integer(length = 100),
-  name = "counts"
-))
+system.time(
+  res4 <- vapply(
+    X = columns,
+    FUN = f1,
+    FUN.VALUE = integer(length = 100),
+    name = "counts"
+  )
+)
 ```
 
     ##    user  system elapsed 
-    ##  21.555   0.069  21.626
+    ##  19.851   0.052  19.903
 
 This is clearly a terrible idea, it takes ages! For reference, using the
-`index` argument with this set of columns takes 0.085 seconds. This poor
+`index` argument with this set of columns takes 0.088 seconds. This poor
 performance is driven by two things:
 
 1.  Our dataset was created as a single chunk. This means for each
@@ -191,9 +201,12 @@ but this time split into 100 $`\times`$ 100 chunks.
 ``` r
 
 h5createDataset(
-  file = ex_file, dataset = "counts_chunked",
-  dims = dim(m1), storage.mode = "integer",
-  chunk = c(100, 100), level = 6
+  file = ex_file,
+  dataset = "counts_chunked",
+  dims = dim(m1),
+  storage.mode = "integer",
+  chunk = c(100, 100),
+  level = 6
 )
 h5write(obj = m1, file = ex_file, name = "counts_chunked")
 ```
@@ -204,15 +217,18 @@ and over.
 
 ``` r
 
-system.time(res5 <- vapply(
-  X = columns, FUN = f1,
-  FUN.VALUE = integer(length = 100),
-  name = "counts_chunked"
-))
+system.time(
+  res5 <- vapply(
+    X = columns,
+    FUN = f1,
+    FUN.VALUE = integer(length = 100),
+    name = "counts_chunked"
+  )
+)
 ```
 
     ##    user  system elapsed 
-    ##   2.257   0.041   2.299
+    ##   2.458   0.031   2.489
 
 This is still quite slow, and the remaining time is being spent on the
 overheads associated with multiple calls to
@@ -238,7 +254,7 @@ system.time(f2())
 ```
 
     ##    user  system elapsed 
-    ##   0.540   0.009   0.549
+    ##   0.586   0.009   0.596
 
 We can see this has a significant effect, although it’s still an order
 of magnitude slower than when we were dealing with regularly spaced
@@ -340,8 +356,10 @@ simple_writer <- function(file_name, dsets) {
   for (i in seq_along(dsets)) {
     dset_name <- paste0("dset_", i)
     h5createDataset(
-      file = fid, dataset = dset_name,
-      dims = dim(dsets[[i]]), chunk = c(10000, 10)
+      file = fid,
+      dataset = dset_name,
+      dims = dim(dsets[[i]]),
+      chunk = c(10000, 10)
     )
     h5writeDataset(dsets[[i]], h5loc = fid, name = dset_name)
   }
@@ -379,8 +397,10 @@ split_tmp_h5 <- function(dset_name, dset) {
   ## create and write the dataset
   ## we use some predefined chunk sizes
   h5createDataset(
-    file = fid, dataset = dset_name,
-    dims = dim(dset), chunk = c(10000, 10)
+    file = fid,
+    dataset = dset_name,
+    dims = dim(dset),
+    chunk = c(10000, 10)
   )
   h5writeDataset(dset, h5loc = fid, name = dset_name)
 
@@ -424,7 +444,8 @@ split_and_gather <- function(output_file, input_dsets, BPPARAM = NULL) {
 
   ## write each of the matrices to a separate file
   tmp <-
-    bplapply(seq_along(input_dsets),
+    bplapply(
+      seq_along(input_dsets),
       FUN = function(i) {
         split_tmp_h5(
           dset_name = names(input_dsets)[i],
@@ -451,7 +472,8 @@ An example of calling this using two cores on your local machine is:
 
 ``` r
 
-split_and_gather(tempfile(),
+split_and_gather(
+  tempfile(),
   input_dsets = dsets,
   BPPARAM = MulticoreParam(workers = 2)
 )
@@ -463,21 +485,21 @@ Below we can see some timings comparing calling `simple_writer()` with
     ## # A tibble: 4 × 3
     ##   expression               min median
     ##   <bch:expr>             <dbl>  <dbl>
-    ## 1 simple writer           33.3   33.3
-    ## 2 split/gather - 1 core   33.6   33.8
-    ## 3 split/gather - 2 cores  17.2   17.3
-    ## 4 split/gather - 4 cores  12.6   12.7
+    ## 1 simple writer           30.1   30.1
+    ## 2 split/gather - 1 core   30.2   30.3
+    ## 3 split/gather - 2 cores  15.7   15.7
+    ## 4 split/gather - 4 cores  11.4   11.6
 
 We can see from our benchmark results that there is some performance
 improvement to be achieved by using the parallel approach. Based on the
 median times of out three iterations using two cores sees an speedup of
-1.93 and 2.6 with 4 cores. This isn’t quite linear, presumably because
+1.92 and 2.6 with 4 cores. This isn’t quite linear, presumably because
 there are overheads involved both in using a two-step process and
 initialising the parallel workers, but it is a noticeable improvement.
 
 ## Session info
 
-    ## R Under development (unstable) (2026-11-28 r91005)
+    ## R Under development (unstable) (2026-11-30 r91009)
     ## Platform: x86_64-pc-linux-gnu
     ## Running under: Ubuntu 26.04.1 LTS
     ## 
@@ -498,27 +520,27 @@ initialising the parallel workers, but it is a noticeable improvement.
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] BiocParallel_1.49.0 ggplot2_4.0.4       dplyr_1.2.1        
-    ## [4] rhdf5_2.59.2        BiocStyle_2.43.0   
+    ## [1] BiocParallel_1.49.0 ggplot2_4.0.4       rhdf5_2.59.2       
+    ## [4] BiocStyle_2.43.0   
     ## 
     ## loaded via a namespace (and not attached):
-    ##  [1] gtable_0.3.6        jsonlite_2.0.0      compiler_4.7.0     
-    ##  [4] BiocManager_1.30.27 tidyselect_1.2.1    rhdf5filters_1.27.0
-    ##  [7] parallel_4.7.0      jquerylib_0.1.4     systemfonts_1.3.4  
-    ## [10] scales_1.4.0        textshaping_1.1.0   yaml_2.3.12        
-    ## [13] fastmap_1.2.0       R6_2.6.1            labeling_0.4.3     
-    ## [16] generics_0.1.4      knitr_1.52          tibble_3.3.1       
-    ## [19] bookdown_0.48       desc_1.4.3          RColorBrewer_1.1-3 
-    ## [22] bslib_0.12.0        pillar_1.11.1       rlang_1.3.0        
-    ## [25] utf8_1.2.6          cachem_1.1.0        xfun_0.62          
-    ## [28] S7_1.0.0            fs_2.1.0            sass_0.5.0         
-    ## [31] otel_0.3.0          cli_3.6.6           withr_3.0.3        
-    ## [34] pkgdown_2.2.1       magrittr_2.0.5      Rhdf5lib_2.3.0     
-    ## [37] digest_0.6.39       grid_4.7.0          lifecycle_1.0.5    
-    ## [40] vctrs_0.7.3         bench_1.1.4         evaluate_1.0.5     
-    ## [43] glue_1.8.1          farver_2.1.2        codetools_0.2-20   
-    ## [46] ragg_1.5.2          rmarkdown_2.32      tools_4.7.0        
-    ## [49] pkgconfig_2.0.3     htmltools_0.5.9
+    ##  [1] gtable_0.3.6        jsonlite_2.0.0      dplyr_1.2.1        
+    ##  [4] compiler_4.7.0      BiocManager_1.30.27 tidyselect_1.2.1   
+    ##  [7] rhdf5filters_1.27.0 parallel_4.7.0      jquerylib_0.1.4    
+    ## [10] systemfonts_1.3.5   scales_1.4.0        textshaping_1.1.0  
+    ## [13] yaml_2.3.12         fastmap_1.2.0       R6_2.6.1           
+    ## [16] labeling_0.4.3      generics_0.1.4      knitr_1.52         
+    ## [19] tibble_3.3.1        bookdown_0.48       desc_1.4.3         
+    ## [22] bslib_0.12.0        pillar_1.11.1       RColorBrewer_1.1-3 
+    ## [25] rlang_1.3.0         utf8_1.2.6          cachem_1.1.0       
+    ## [28] xfun_0.63           fs_2.1.0            sass_0.5.0         
+    ## [31] S7_1.0.0            otel_0.3.0          cli_3.6.6          
+    ## [34] withr_3.0.3         pkgdown_2.2.1       magrittr_2.0.5     
+    ## [37] Rhdf5lib_2.3.0      digest_0.6.39       grid_4.7.0         
+    ## [40] lifecycle_1.0.5     vctrs_0.7.3         bench_1.1.4        
+    ## [43] evaluate_1.0.5      glue_1.8.1          farver_2.1.2       
+    ## [46] codetools_0.2-20    ragg_1.5.2          rmarkdown_2.32     
+    ## [49] pkgconfig_2.0.3     tools_4.7.0         htmltools_0.5.9
 
 [^1]: You’ll probably see a warning here regarding chunking, something
     we’ll touch on later
