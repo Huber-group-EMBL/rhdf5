@@ -248,7 +248,7 @@ h5read <- function(
   block = NULL,
   count = NULL,
   compoundAsDataFrame = TRUE,
-  callGeneric = TRUE,
+  callGeneric = NULL,
   read.attributes = FALSE,
   drop = FALSE,
   ...,
@@ -256,7 +256,7 @@ h5read <- function(
   s3 = FALSE,
   s3credentials = NULL
 ) {
-  if (!missing(callGeneric)) {
+  if (!is.null(callGeneric)) {
     warning(
       "The 'callGeneric' argument is deprecated ",
       "and will be removed in the next version. ",
@@ -350,7 +350,7 @@ h5read <- function(
     )
     obj <- .h5postProcessDataset(obj = obj, h5dataset = h5dataset)
     cl <- attr(obj, "class")
-    if (!is.null(cl) && callGeneric) {
+    if (!is.null(cl) && isTRUE(callGeneric)) {
       if (exists(paste("h5read", cl, sep = "."), mode = "function")) {
         obj <- do.call(paste("h5read", cl, sep = "."), args = list(obj = obj))
       }
