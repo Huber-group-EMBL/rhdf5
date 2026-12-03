@@ -62,6 +62,9 @@ of class 'integer64' as defined in the package 'bit64'. Make sure that you
 have installed 'bit64'. The datatype 'integer64' is not part of base R, but
 defined in an external package. This can produce unexpected behaviour when
 working with the data.
+
+Character encoding and legacy missing-value markers are applied in the
+same way as for \code{\link[=h5read]{h5read()}}.
 }
 \examples{
 f <- system.file("testfiles", "h5ex_t_array.h5", package = "rhdf5")

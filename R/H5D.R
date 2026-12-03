@@ -209,21 +209,18 @@ H5Dget_storage_size <- function(h5dataset) {
   return(size)
 }
 
-.postProcessDataset <- function(h5dataset, obj, logical_only = FALSE) {
-  if (logical_only) {
-    ## handle NA values in logical dataset
-    if (H5Aexists(h5obj = h5dataset, name = "storage.mode")) {
-      att <- H5Aopen(h5obj = h5dataset, name = "storage.mode")
-      on.exit(H5Aclose(att))
-      if (H5Aread(h5attribute = att) == "logical") {
-        na_idx <- which(obj == -128)
-        if (any(na_idx)) {
-          obj[na_idx] <- NA_integer_
-        }
-        storage.mode(obj) <- "logical"
+.postProcessDataset <- function(h5dataset, obj) {
+  ## handle NA values in logical dataset
+  if (H5Aexists(h5obj = h5dataset, name = "storage.mode")) {
+    att <- H5Aopen(h5obj = h5dataset, name = "storage.mode")
+    on.exit(H5Aclose(att))
+    if (H5Aread(h5attribute = att) == "logical") {
+      na_idx <- which(obj == -128)
+      if (any(na_idx)) {
+        obj[na_idx] <- NA_integer_
       }
+      storage.mode(obj) <- "logical"
     }
-    return(obj)
   }
 
   ## warn about NA conversion for integers if 'rhdf5.NA-OK' is missing
@@ -249,7 +246,7 @@ H5Dget_storage_size <- function(h5dataset) {
     # with a special attribute). It is now deprecated and no new datasets
     # should be written this way. However, we still need to support reading.
     if (H5Aexists(h5dataset, name = "as.na")) {
-      obj[obj == "NA"] <- NA_character_
+      obj[which(obj == "NA")] <- NA_character_
     }
     ## determine if this is ASCII or UTF-8 encoding
     h5type <- H5Dget_type(h5dataset)
@@ -277,6 +274,9 @@ H5Dget_storage_size <- function(h5dataset) {
 #' have installed 'bit64'. The datatype 'integer64' is not part of base R, but
 #' defined in an external package. This can produce unexpected behaviour when
 #' working with the data.
+#'
+#' Character encoding and legacy missing-value markers are applied in the
+#' same way as for [h5read()].
 #'
 #' @param h5dataset Object of class [H5IdComponent-class] representing an open HDF5
 #' dataset.
@@ -359,7 +359,7 @@ H5Dread <- function(
     PACKAGE = "rhdf5"
   )
 
-  .postProcessDataset(h5dataset, res, logical_only = TRUE)
+  .postProcessDataset(h5dataset, res)
 }
 
 #' Write data to dataset

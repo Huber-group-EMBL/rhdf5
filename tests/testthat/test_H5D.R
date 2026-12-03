@@ -105,3 +105,29 @@ test_that("we can find the number of chunks used by a dataset", {
   ## Tidy up op handles
   h5closeAll(did, fid)
 })
+
+test_that("low-level dataset reads apply the same missing-value rules as h5read", {
+  file <- withr::local_tempfile(fileext = ".h5")
+  h5createFile(file)
+  value <- "caf\u00e9"
+  h5write(c(value, "NA", "usual"), file, "strings", encoding = "UTF-8")
+  h5write(c(1L, NA_integer_), file, "integers")
+
+  fid <- H5Fopen(file)
+  did <- H5Dopen(fid, "strings")
+  h5writeAttribute(1L, did, "as.na")
+  strings <- H5Dread(did)
+  H5Dclose(did)
+  expect_identical(as.vector(strings), c(value, NA_character_, "usual"))
+  expect_identical(Encoding(strings)[1], "UTF-8")
+
+  did <- H5Dopen(fid, "integers")
+  if (H5Aexists(did, "rhdf5-NA.OK")) {
+    H5Adelete(did, "rhdf5-NA.OK")
+  }
+  expect_message(integers <- H5Dread(did), "converted to NA")
+  H5Dclose(did)
+  H5Fclose(fid)
+  expect_identical(as.vector(integers), c(1L, NA_integer_))
+  expect_identical(h5read(file, "strings"), strings)
+})

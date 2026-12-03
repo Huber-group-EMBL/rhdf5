@@ -312,7 +312,6 @@ h5read <- function(
       drop = drop,
       ...
     )
-    obj <- .postProcessDataset(h5dataset, obj)
     cl <- attr(obj, "class")
     if (!is.null(cl) && callGeneric) {
       if (exists(paste("h5read", cl, sep = "."), mode = "function")) {
