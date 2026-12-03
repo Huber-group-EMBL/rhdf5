@@ -187,9 +187,22 @@ SEXP _H5Tenum_insert(SEXP _type, SEXP _name, SEXP _value) {
 
   hid_t type = STRSXP_2_HID(_type);
   const char *name = CHAR(STRING_ELT(_name, 0));
-  void *value = INTEGER(_value);
+  int v = INTEGER(_value)[0];
 
-  herr_t herr = H5Tenum_insert(type, name, value);
+  /* H5Tenum_insert() copies the base datatype's bytes verbatim, so convert the R integer
+     into a buffer holding the value in the enum's base datatype. H5Tconvert() works in
+     place, so the buffer must hold both the 32-bit R integer and the base type. */
+  unsigned char buf[8] = {0};
+  memcpy(buf, &v, sizeof(int));
+
+  hid_t base_id = H5Tget_super(type);
+  herr_t h = H5Tconvert(H5T_NATIVE_INT, base_id, 1, buf, NULL, H5P_DEFAULT);
+  H5Tclose(base_id);
+  if (h < 0) {
+    error("Unable to convert enum member value to the base datatype");
+  }
+
+  herr_t herr = H5Tenum_insert(type, name, buf);
 
   SEXP Rval = ScalarInteger(herr);
   return Rval;
