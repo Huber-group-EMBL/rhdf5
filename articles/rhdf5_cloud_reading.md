@@ -144,7 +144,7 @@ and
 sessionInfo()
 ```
 
-    ## R Under development (unstable) (2026-11-30 r91009)
+    ## R Under development (unstable) (2026-12-02 r91021)
     ## Platform: x86_64-pc-linux-gnu
     ## Running under: Ubuntu 26.04.1 LTS
     ## 
