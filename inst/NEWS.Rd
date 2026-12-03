@@ -17,6 +17,8 @@
       which are converted to doubles or \code{integer64} values. It used to 
       have no effect during conversion to doubles, and to error during
       conversion to \code{integer64}. Thanks to a patch from Chen-Yang Su.
+      \item rhdf5 is now fully compatible (and tested!) on big-endian
+      architectures. Thanks to Andreas Tille for the bug report.
     }
   }
   \subsection{Internal changes}{
