@@ -119,9 +119,11 @@ argument is ignored, if index is not NULL.}
 \item{count}{The number of blocks to be written. This argument is ignored, if
 index is not NULL.}
 
-\item{size}{The length of the fixed-width string data type, when \code{obj} is a
-character vector. If \code{NULL}, this is set to the length of the largest
-string. Ignored when \code{variableLengthString=TRUE}.}
+\item{size}{The width in bytes of a new fixed-width string dataset, when
+\code{obj} is a character vector. Set \code{variableLengthString = FALSE} to use
+this argument. If \code{size = NULL}, the width is inferred from the longest
+string in \code{obj}. In \code{\link[=h5createDataset]{h5createDataset()}}, a non-\code{NULL} \code{size} selects a
+fixed-width string type directly.}
 
 \item{variableLengthString}{Whether character vectors should be written as
 variable-length strings. If \code{TRUE} (the default), \code{size} is ignored.}
