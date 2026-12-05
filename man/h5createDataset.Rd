@@ -50,9 +50,10 @@ listed in \code{h5const("H5T")}, or as the output of \code{\link[=H5Tcopy]{H5Tco
 is specified the argument \code{storage.mode} is ignored. It is recommended
 to use \code{storage.mode}.}
 
-\item{size}{For \code{storage.mode='character'} the maximum string length to use.
-The default value of \code{NULL} will result in using variable length strings.
-See the details for more information on this option.}
+\item{size}{For \code{storage.mode = "character"}, the width in bytes of a
+fixed-width string. The default, \code{NULL}, selects variable-length strings.
+In \code{\link[=h5_write]{h5writeDataset()}}, setting \code{size} also requires
+\code{variableLengthString = FALSE} to select a fixed-width type.}
 
 \item{encoding}{The encoding of the string data type. Valid options are
 "ASCII" or "UTF-8".}
