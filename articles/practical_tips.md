@@ -57,7 +57,7 @@ system.time(
 ```
 
     ##    user  system elapsed 
-    ##   0.025   0.008   0.033
+    ##   0.018   0.009   0.028
 
 Next, instead of selecting 10,000 consecutive columns we’ll ask for
 every other column. This should still return the same amount of data and
@@ -77,7 +77,7 @@ system.time(
 ```
 
     ##    user  system elapsed 
-    ##   0.057   0.002   0.060
+    ##   0.058   0.004   0.061
 
 We can see this is marginally slower, because there’s a small overhead
 in selecting this disjoint set of columns, but it’s only marginal and
@@ -113,7 +113,7 @@ system.time(
 ```
 
     ##    user  system elapsed 
-    ##   0.055   0.001   0.056
+    ##   0.055   0.002   0.057
 
 ``` r
 
@@ -171,10 +171,10 @@ system.time(
 ```
 
     ##    user  system elapsed 
-    ##  17.375   0.074  17.452
+    ##  11.682   0.037  11.721
 
 This is clearly a terrible idea, it takes ages! For reference, using the
-`index` argument with this set of columns takes 0.067 seconds. This poor
+`index` argument with this set of columns takes 0.066 seconds. This poor
 performance is driven by two things:
 
 1.  Our dataset was created as a single chunk. This means for each
@@ -228,7 +228,7 @@ system.time(
 ```
 
     ##    user  system elapsed 
-    ##   1.818   0.031   1.849
+    ##   2.172   0.033   2.206
 
 This is still quite slow, and the remaining time is being spent on the
 overheads associated with multiple calls to
@@ -254,7 +254,7 @@ system.time(f2())
 ```
 
     ##    user  system elapsed 
-    ##   0.434   0.005   0.440
+    ##   0.521   0.006   0.527
 
 We can see this has a significant effect, although it’s still an order
 of magnitude slower than when we were dealing with regularly spaced
@@ -485,15 +485,15 @@ Below we can see some timings comparing calling `simple_writer()` with
     ## # A tibble: 4 × 3
     ##   expression               min median
     ##   <bch:expr>             <dbl>  <dbl>
-    ## 1 simple writer           25.9   25.9
-    ## 2 split/gather - 1 core   26.1   26.2
-    ## 3 split/gather - 2 cores  13.4   13.4
-    ## 4 split/gather - 4 cores  10.3   10.3
+    ## 1 simple writer           29.2   29.2
+    ## 2 split/gather - 1 core   29.3   29.3
+    ## 3 split/gather - 2 cores  15.2   15.2
+    ## 4 split/gather - 4 cores  12.0   12.1
 
 We can see from our benchmark results that there is some performance
 improvement to be achieved by using the parallel approach. Based on the
 median times of out three iterations using two cores sees an speedup of
-1.93 and 2.5 with 4 cores. This isn’t quite linear, presumably because
+1.92 and 2.4 with 4 cores. This isn’t quite linear, presumably because
 there are overheads involved both in using a two-step process and
 initialising the parallel workers, but it is a noticeable improvement.
 
