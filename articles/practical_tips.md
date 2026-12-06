@@ -57,7 +57,7 @@ system.time(
 ```
 
     ##    user  system elapsed 
-    ##   0.013   0.009   0.021
+    ##   0.025   0.008   0.033
 
 Next, instead of selecting 10,000 consecutive columns we’ll ask for
 every other column. This should still return the same amount of data and
@@ -77,7 +77,7 @@ system.time(
 ```
 
     ##    user  system elapsed 
-    ##   0.054   0.002   0.055
+    ##   0.057   0.002   0.060
 
 We can see this is marginally slower, because there’s a small overhead
 in selecting this disjoint set of columns, but it’s only marginal and
@@ -113,7 +113,7 @@ system.time(
 ```
 
     ##    user  system elapsed 
-    ##   0.051   0.001   0.052
+    ##   0.055   0.001   0.056
 
 ``` r
 
@@ -171,10 +171,10 @@ system.time(
 ```
 
     ##    user  system elapsed 
-    ##   8.180   0.026   8.206
+    ##  17.375   0.074  17.452
 
 This is clearly a terrible idea, it takes ages! For reference, using the
-`index` argument with this set of columns takes 0.052 seconds. This poor
+`index` argument with this set of columns takes 0.067 seconds. This poor
 performance is driven by two things:
 
 1.  Our dataset was created as a single chunk. This means for each
@@ -228,7 +228,7 @@ system.time(
 ```
 
     ##    user  system elapsed 
-    ##   1.773   0.020   1.793
+    ##   1.818   0.031   1.849
 
 This is still quite slow, and the remaining time is being spent on the
 overheads associated with multiple calls to
@@ -254,7 +254,7 @@ system.time(f2())
 ```
 
     ##    user  system elapsed 
-    ##   0.422   0.005   0.427
+    ##   0.434   0.005   0.440
 
 We can see this has a significant effect, although it’s still an order
 of magnitude slower than when we were dealing with regularly spaced
@@ -263,7 +263,7 @@ including the size of the dataset chunks and the sparsity of the column
 index, and you varying the `block_size` argument will produce differing
 performances. The plot below shows the timings achieved by providing a
 selection of values to `block_size`. It suggests the optimal parameter
-in this case is probably a block size of 10000, which took 0.06
+in this case is probably a block size of 10000, which took 0.07
 seconds - noticeably faster than when passing all columns to the `index`
 argument in a single call.
 
@@ -485,21 +485,21 @@ Below we can see some timings comparing calling `simple_writer()` with
     ## # A tibble: 4 × 3
     ##   expression               min median
     ##   <bch:expr>             <dbl>  <dbl>
-    ## 1 simple writer          23.0   23.0 
-    ## 2 split/gather - 1 core  23.1   23.2 
-    ## 3 split/gather - 2 cores 11.9   12.0 
-    ## 4 split/gather - 4 cores  8.94   8.99
+    ## 1 simple writer           25.9   25.9
+    ## 2 split/gather - 1 core   26.1   26.2
+    ## 3 split/gather - 2 cores  13.4   13.4
+    ## 4 split/gather - 4 cores  10.3   10.3
 
 We can see from our benchmark results that there is some performance
 improvement to be achieved by using the parallel approach. Based on the
 median times of out three iterations using two cores sees an speedup of
-1.91 and 2.6 with 4 cores. This isn’t quite linear, presumably because
+1.93 and 2.5 with 4 cores. This isn’t quite linear, presumably because
 there are overheads involved both in using a two-step process and
 initialising the parallel workers, but it is a noticeable improvement.
 
 ## Session info
 
-    ## R Under development (unstable) (2026-12-02 r91021)
+    ## R Under development (unstable) (2026-12-05 r91033)
     ## Platform: x86_64-pc-linux-gnu
     ## Running under: Ubuntu 26.04.1 LTS
     ## 
@@ -534,7 +534,7 @@ initialising the parallel workers, but it is a noticeable improvement.
     ## [22] bslib_0.12.0        pillar_1.11.1       RColorBrewer_1.1-3 
     ## [25] rlang_1.3.0         utf8_1.2.6          cachem_1.1.0       
     ## [28] xfun_0.63           fs_2.1.0            sass_0.5.0         
-    ## [31] S7_1.0.0            otel_0.3.0          cli_3.6.6          
+    ## [31] S7_1.0.1            otel_0.3.0          cli_3.6.6          
     ## [34] withr_3.0.3         pkgdown_2.2.1       magrittr_2.0.5     
     ## [37] Rhdf5lib_2.3.0      digest_0.6.39       grid_4.7.0         
     ## [40] lifecycle_1.0.5     vctrs_0.7.3         bench_1.1.4        
