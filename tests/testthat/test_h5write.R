@@ -172,7 +172,6 @@ test_that("Changing chunk size works", {
   expect_true(file.size(h5f2) < file.size(h5f1))
 })
 
-## only run this test on 64bit OS with space to allocate more than 4GB RAM
 test_that("Array writes accept chunk dimensions for a new dataset", {
   path <- withr::local_tempfile(fileext = ".h5")
   x <- matrix(1:24, nrow = 4)
@@ -201,6 +200,7 @@ test_that("Array writes accept chunk dimensions for a new dataset", {
 })
 
 test_that("Very large data.frames are limited to chunk size < 4GB", {
+  ## only run this test on 64bit OS with space to allocate more than 4GB RAM
   skip_if(.Platform$r_arch == "i386")
 
   counts_1 <- tryCatch(rep(0, 500000000), error = function(e) NULL)
