@@ -47,6 +47,7 @@ h5writeDataset(
   variableLengthString = TRUE,
   encoding = NULL,
   level = 6,
+  chunk,
   ...
 )
 ```
@@ -116,11 +117,13 @@ h5writeDataset(
 
 - chunk:
 
-  Specifies the number of items to be include in an HDF5 chunk. If left
-  unspecified the defaults is the smaller of: the total number of cols
-  or the number of cols that fit within 4GB of memory. If
-  `DataFrameAsCompound=FALSE` each row of the `data.frame` can be
-  consider an "col".
+  For arrays and vectors, the chunk dimensions in the same order as the
+  dimensions of `obj`. The default is the full dimensions of `obj`. See
+  [`h5createDataset()`](https://huber-group-embl.github.io/rhdf5/reference/h5createDataset.md).
+  For data frames, the default is the smaller of the total number of
+  cols or the number of cols that fit within 4GB of memory. If
+  `DataFrameAsCompound=FALSE`, each row of the `data.frame` can be
+  considered a "col". Only used when creating a dataset.
 
 - DataFrameAsCompound:
 
