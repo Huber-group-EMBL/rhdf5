@@ -57,7 +57,7 @@ system.time(
 ```
 
     ##    user  system elapsed 
-    ##   0.025   0.013   0.038
+    ##   0.016   0.008   0.024
 
 Next, instead of selecting 10,000 consecutive columns we’ll ask for
 every other column. This should still return the same amount of data and
@@ -77,7 +77,7 @@ system.time(
 ```
 
     ##    user  system elapsed 
-    ##   0.072   0.006   0.078
+    ##   0.041   0.003   0.043
 
 We can see this is marginally slower, because there’s a small overhead
 in selecting this disjoint set of columns, but it’s only marginal and
@@ -113,7 +113,7 @@ system.time(
 ```
 
     ##    user  system elapsed 
-    ##   0.069   0.002   0.071
+    ##   0.038   0.002   0.039
 
 ``` r
 
@@ -171,10 +171,10 @@ system.time(
 ```
 
     ##    user  system elapsed 
-    ##  21.568   0.065  21.637
+    ##  13.871   0.031  13.903
 
 This is clearly a terrible idea, it takes ages! For reference, using the
-`index` argument with this set of columns takes 0.084 seconds. This poor
+`index` argument with this set of columns takes 0.05 seconds. This poor
 performance is driven by two things:
 
 1.  Our dataset was created as a single chunk. This means for each
@@ -228,7 +228,7 @@ system.time(
 ```
 
     ##    user  system elapsed 
-    ##   2.238   0.048   2.286
+    ##   1.233   0.023   1.257
 
 This is still quite slow, and the remaining time is being spent on the
 overheads associated with multiple calls to
@@ -254,7 +254,7 @@ system.time(f2())
 ```
 
     ##    user  system elapsed 
-    ##   0.550   0.008   0.558
+    ##   0.304   0.009   0.313
 
 We can see this has a significant effect, although it’s still an order
 of magnitude slower than when we were dealing with regularly spaced
@@ -263,7 +263,7 @@ including the size of the dataset chunks and the sparsity of the column
 index, and you varying the `block_size` argument will produce differing
 performances. The plot below shows the timings achieved by providing a
 selection of values to `block_size`. It suggests the optimal parameter
-in this case is probably a block size of 10000, which took 0.09
+in this case is probably a block size of 10000, which took 0.05
 seconds - noticeably faster than when passing all columns to the `index`
 argument in a single call.
 
@@ -485,15 +485,15 @@ Below we can see some timings comparing calling `simple_writer()` with
     ## # A tibble: 4 × 3
     ##   expression               min median
     ##   <bch:expr>             <dbl>  <dbl>
-    ## 1 simple writer           33.5   33.5
-    ## 2 split/gather - 1 core   33.7   33.7
-    ## 3 split/gather - 2 cores  17.3   17.3
-    ## 4 split/gather - 4 cores  12.7   12.8
+    ## 1 simple writer          19.5   19.7 
+    ## 2 split/gather - 1 core  20.2   20.5 
+    ## 3 split/gather - 2 cores 10.8   10.9 
+    ## 4 split/gather - 4 cores  7.91   8.25
 
 We can see from our benchmark results that there is some performance
 improvement to be achieved by using the parallel approach. Based on the
 median times of out three iterations using two cores sees an speedup of
-1.93 and 2.6 with 4 cores. This isn’t quite linear, presumably because
+1.81 and 2.4 with 4 cores. This isn’t quite linear, presumably because
 there are overheads involved both in using a two-step process and
 initialising the parallel workers, but it is a noticeable improvement.
 
