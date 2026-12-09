@@ -9,6 +9,11 @@
       low-level interface, or by setting \code{filter = "zstd"} in 
       \code{h5createDataset()}. In the latter case, you may also need to update
       the value of the \code{level} argument.
+      \item \code{h5write()} on arrays and vectors (i.e. the
+      \code{h5writeDataset.array()} method) gains a \code{chunk} argument to
+      control the chunk dimensions of a newly created dataset. The default
+      remains the full dimensions of the object, as before. Thanks to a patch
+      from Zuolin Cheng.
     }
   }
   \subsection{Bug fixes}{
