@@ -169,8 +169,9 @@ h5readDataset <- function(
 #' (file or group). See [H5Fcreate()], [H5Fopen()],
 #' [H5Gcreate()], [H5Gopen()] to create an object of this
 #' kind.
-#' @param name The name of the dataset in the HDF5 file. The datasets present
-#'   in \code{file} can be listed with the function \code{\link{h5ls}}.
+#' @param names A vector of names of the datasets to read in the HDF5 file.
+#' The datasets present in \code{file} can be listed with the function
+#' \code{\link{h5ls}}.
 #' @param index List of indices for subsetting. The length of the list has to
 #' agree with the dimensional extension of the HDF5 array. Each list element is
 #' an integer vector of indices. A list element equal to NULL chooses all
@@ -226,14 +227,14 @@ h5readDataset <- function(
 #'
 #' # write and read submatrix
 #' h5createDataset(h5File, "S", c(5, 8), storage.mode = "integer", chunk = c(5, 1), level = 7)
-#' h5write(matrix(1:5, nr = 5, nc = 1), file = h5File, name = "S", index = list(NULL, 1))
+#' h5write(matrix(1:5, nr = 5, nc = 1), file = h5File, names = "S", index = list(NULL, 1))
 #' h5read(h5File, "S")
 #' h5read(h5File, "S", index = list(NULL, 2:3))
 #'
 #' # Read a subset of an hdf5 file in a public S3 bucket
 #' \donttest{
 #' h5read("https://rhdf5-public.s3.eu-central-1.amazonaws.com/rhdf5ex_t_float_3d.h5",
-#'   s3 = TRUE, name = "a1", index = list(NULL, 3, NULL)
+#'   s3 = TRUE, names = "a1", index = list(NULL, 3, NULL)
 #' )
 #' }
 #'
@@ -241,7 +242,7 @@ h5readDataset <- function(
 #' @export
 h5read <- function(
   file,
-  name,
+  names,
   index = NULL,
   start = NULL,
   stride = NULL,
@@ -268,9 +269,9 @@ h5read <- function(
       call. = FALSE
     )
   }
-  if (missing(name)) {
+  if (missing(names)) {
     stop(
-      "Please provide the name of the object to read using the 'name' argument. ",
+      "Please provide the names of the object to read using the 'names' argument. ",
       "You can use `h5ls()` to list the objects in the file.",
       call. = FALSE
     )
@@ -296,16 +297,16 @@ h5read <- function(
   }
   on.exit(h5closeitLoc(loc), add = TRUE)
 
-  objlist <- lapply(name, function(n) {
-    if (!H5Lexists(loc$H5Identifier, n)) {
+  objlist <- lapply(names, function(name) {
+    if (!H5Lexists(loc$H5Identifier, name)) {
       stop(
         "Object '",
-        n,
+        name,
         "' does not exist in this HDF5 file.\n",
         "Use `h5ls()` to list the objects in the file."
       )
     }
-    oid <- H5Oopen(loc$H5Identifier, n)
+    oid <- H5Oopen(loc$H5Identifier, name)
     on.exit(H5Oclose(oid), add = TRUE)
     type <- H5Iget_type(oid)
     num_attrs <- H5Oget_num_attrs(oid)
@@ -313,7 +314,7 @@ h5read <- function(
       num_attrs <- 0
     }
     if (type == "H5I_GROUP") {
-      gid <- H5Gopen(loc$H5Identifier, n)
+      gid <- H5Gopen(loc$H5Identifier, name)
       on.exit(H5Gclose(gid), add = TRUE)
       obj <- if (.isAnndataNullable(gid)) {
         .h5readNullable(gid)
@@ -330,7 +331,7 @@ h5read <- function(
         )
       }
     } else if (type == "H5I_DATASET") {
-      h5dataset <- H5Dopen(loc$H5Identifier, n)
+      h5dataset <- H5Dopen(loc$H5Identifier, name)
       on.exit(H5Dclose(h5dataset), add = TRUE)
       for (i in seq_along(index)) {
         if (is.name(index[[i]]) || is.call(index[[i]])) {
@@ -361,7 +362,7 @@ h5read <- function(
     }
     if (read.attributes && num_attrs > 0 && !is.null(obj)) {
       for (i in seq_len(num_attrs)) {
-        A <- H5Aopen_by_idx(loc$H5Identifier, n = i - 1, objname = n)
+        A <- H5Aopen_by_idx(loc$H5Identifier, n = i - 1, objname = name)
         attrname <- H5Aget_name(A)
         if (attrname != "dim") {
           attr(obj, attrname) <- H5Aread(A, ...)
@@ -374,10 +375,11 @@ h5read <- function(
     return(obj)
   })
 
-  if (length(objlist) == 1) {
+  if (length(names) == 1) {
     return(unlist(objlist, recursive = FALSE))
   }
 
+  names(objlist) <- names
   return(objlist)
 }
 
