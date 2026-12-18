@@ -358,7 +358,7 @@ h5read <- function(
     } else {
       message("Reading of object type not supported.")
       obj <- NULL
-    } ## GROUP
+    }
     if (read.attributes && num_attrs > 0 && !is.null(obj)) {
       for (i in seq_len(num_attrs)) {
         A <- H5Aopen_by_idx(loc$H5Identifier, n = i - 1, objname = n)
