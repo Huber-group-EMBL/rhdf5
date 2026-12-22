@@ -73,53 +73,6 @@ H5Sselect_index <- function(h5space, index) {
   invisible(size)
 }
 
-## internal version of H5Sselect_index.  The index_null argument is passed from
-## h5readDataset and indicates whether an index was automatically generated as
-## a response to NULL being passed.  These will always be a sequence along
-## the respective dimension, so we can bypass some of the (slow) checks
-.H5Sselect_index <- function(h5space, index, index_null) {
-  h5checktype(h5space, "dataspace")
-  dim <- H5Sget_simple_extent_dims(h5space)$size
-  if (!is.list(index)) {
-    index <- list(index)
-  }
-
-  if (length(index) != length(dim)) {
-    stop("length of list index not equal to h5space dimensional extension.")
-  }
-
-  start <- list()
-  count <- list()
-  for (i in seq_along(index)) {
-    ## no need to do these things if we're sure it's already sorted & unique
-    if (index_null[i]) {
-      ind <- index[[i]]
-      I <- 1
-    } else {
-      if (any(index[[i]] > dim[i])) {
-        stop("index exceeds HDF5-array dimension.")
-      }
-      if (any(index[[i]] <= 0)) {
-        stop("negative indices and 0 not supported.")
-      }
-      ind <- sort(unique(index[[i]]))
-      test <- diff(ind) > 1
-      I <- c(1, which(test) + 1)
-    }
-    start[[i]] <- ind[I] - 1
-    I <- c(I, length(ind) + 1)
-    count[[i]] <- diff(I)
-  }
-  size <- vapply(count, sum, numeric(1))
-  if (!h5space@native) {
-    start <- rev(start)
-    count <- rev(count)
-  }
-
-  .Call("_H5Sselect_index", h5space@ID, start, count, PACKAGE = "rhdf5")
-  invisible(size)
-}
-
 ## check that the provided index doesn't violate
 ## and assumption on the size of the dataset
 .validIndex <- function(index, dim) {
