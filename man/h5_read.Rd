@@ -7,7 +7,7 @@
 \usage{
 h5read(
   file,
-  name,
+  names,
   index = NULL,
   start = NULL,
   stride = NULL,
@@ -31,8 +31,9 @@ class \link[=H5IdComponent-class]{H5IdComponent} representing a H5 location iden
 \code{\link[=H5Gcreate]{H5Gcreate()}}, \code{\link[=H5Gopen]{H5Gopen()}} to create an object of this
 kind.}
 
-\item{name}{The name of the dataset in the HDF5 file. The datasets present
-in \code{file} can be listed with the function \code{\link{h5ls}}.}
+\item{names}{A vector of names of the datasets to read in the HDF5 file.
+The datasets present in \code{file} can be listed with the function
+\code{\link{h5ls}}.}
 
 \item{index}{List of indices for subsetting. The length of the list has to
 agree with the dimensional extension of the HDF5 array. Each list element is
@@ -130,14 +131,14 @@ E <- h5read(h5File, "B")
 
 # write and read submatrix
 h5createDataset(h5File, "S", c(5, 8), storage.mode = "integer", chunk = c(5, 1), level = 7)
-h5write(matrix(1:5, nr = 5, nc = 1), file = h5File, name = "S", index = list(NULL, 1))
+h5write(matrix(1:5, nr = 5, nc = 1), file = h5File, names = "S", index = list(NULL, 1))
 h5read(h5File, "S")
 h5read(h5File, "S", index = list(NULL, 2:3))
 
 # Read a subset of an hdf5 file in a public S3 bucket
 \donttest{
 h5read("https://rhdf5-public.s3.eu-central-1.amazonaws.com/rhdf5ex_t_float_3d.h5",
-  s3 = TRUE, name = "a1", index = list(NULL, 3, NULL)
+  s3 = TRUE, names = "a1", index = list(NULL, 3, NULL)
 )
 }
 
