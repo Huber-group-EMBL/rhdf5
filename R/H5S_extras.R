@@ -49,12 +49,7 @@ H5Sselect_index <- function(h5space, index) {
       start[[i]] <- 0
       count[[i]] <- as.numeric(dim[i])
     } else {
-      if (any(index[[i]] > dim[i])) {
-        stop("index exceeds HDF5-array dimension.")
-      }
-      if (any(index[[i]] <= 0)) {
-        stop("negative indices and 0 not supported.")
-      }
+      .validIndex(index[[i]], dim[i])
       ind <- sort(unique(index[[i]]))
       test <- diff(ind) != 1
       I <- c(1, which(test) + 1)
