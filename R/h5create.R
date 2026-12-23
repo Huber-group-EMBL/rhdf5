@@ -26,22 +26,18 @@
 #' @name h5_createFile
 #' @export
 h5createFile <- function(file) {
-  res <- FALSE
   if (!is.character(file)) {
     stop("file has to be a valid filename.")
   }
   file <- normalizePath(file, mustWork = FALSE)
   if (file.exists(file)) {
     message("file '", file, "' already exists.")
-  } else {
-    h5loc <- H5Fcreate(file)
-    if (is(h5loc, "H5IdComponent")) {
-      H5Fclose(h5loc)
-      res <- TRUE
-    }
+    return(invisible(FALSE))
   }
+  h5loc <- H5Fcreate(file)
+  H5Fclose(h5loc)
 
-  invisible(res)
+  invisible(TRUE)
 }
 
 
@@ -82,24 +78,24 @@ h5createGroup <- function(file, group) {
   loc <- h5checktypeOrOpenLoc(file, native = FALSE)
   on.exit(h5closeitLoc(loc))
 
-  res <- FALSE
-  if (is.character(group)) {
-    if (H5Lexists(loc$H5Identifier, group)) {
-      message(
-        "Can not create group. Object with name '",
-        group,
-        "' already exists."
-      )
-    } else {
-      gid <- H5Gcreate(loc$H5Identifier, group)
-      if (is(gid, "H5IdComponent")) {
-        H5Gclose(gid)
-        res <- TRUE
-      }
-    }
+  if (!is.character(group) || length(group) != 1) {
+    # FIXME: just a message() for backward compatibility. Maybe upgrade to an
+    # error() in the future?
+    message("'group' has to be a character string of length 1.")
+    return(invisible(FALSE))
   }
+  if (H5Lexists(loc$H5Identifier, group)) {
+    message(
+      "Can not create group. Object with name '",
+      group,
+      "' already exists."
+    )
+    return(invisible(FALSE))
+  }
+  gid <- H5Gcreate(loc$H5Identifier, group)
+  H5Gclose(gid)
 
-  invisible(res)
+  invisible(TRUE)
 }
 
 .setDataType <- function(
