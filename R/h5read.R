@@ -55,9 +55,6 @@ h5readDataset <- function(
         "length of index has to be equal to dimensional extension of HDF5 dataset."
       )
     }
-
-    index_null <- vapply(index, is.null, logical(1))
-
     size <- .H5Sselect_dim(h5spaceFile, index)
     h5spaceMem <- H5Screate_simple(size, native = h5dataset@native)
     on.exit(H5Sclose(h5spaceMem), add = TRUE)
@@ -110,6 +107,7 @@ h5readDataset <- function(
   ## from the file, not the potentially random order requested.
   if (!is.null(index)) {
     I <- list()
+    index_null <- vapply(index, is.null, logical(1))
     for (i in seq_along(index)) {
       if (index_null[i]) {
         I[[i]] <- seq_len(s[i])
